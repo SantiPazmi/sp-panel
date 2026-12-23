@@ -112,10 +112,12 @@
     <div class="pn">${pv ? `<a class="btn" href="#/a/${a.id}/r/${pv.n}">← Ruta ${pv.n}</a>` : '<span></span>'}${nx ? `<a class="btn" href="#/a/${a.id}/r/${nx.n}">Ruta ${nx.n} →</a>` : ''}</div>`;
   }
 
+  // número de comprobante que el estudiante vio al enviar (columna generada «comprobante»; sale del id)
+  const comp = s => s.comprobante || (/^[0-9a-f]{8}-/i.test(s.id || '') ? 'RD-' + s.id.replace(/-/g, '').slice(0, 8).toUpperCase() : '');
   function tarjeta(s) {
     const a = porNombre(s.asignatura) || { color: '#f2f2f2', corto: s.asignatura };
     return `<article class="sol t-${esc(s.tipo)} ${s.estado === 'nueva' ? 'nueva' : ''}" style="--c:${a.color}">
-      <div><div class="tipo">${esc(TIPOS[s.tipo] || s.tipo)}</div><div class="asg">${esc(a.corto || a.nombre)}${s.ruta ? ' · Ruta ' + esc(s.ruta) : ''}</div>
+      <div><div class="tipo">${esc(TIPOS[s.tipo] || s.tipo)}${comp(s) ? ` <span class="note" style="font-weight:600">· ${esc(comp(s))}</span>` : ''}</div><div class="asg">${esc(a.corto || a.nombre)}${s.ruta ? ' · Ruta ' + esc(s.ruta) : ''}</div>
       <div class="quien"><a href="#/s/${encodeURIComponent(s.id)}">${esc(s.nombre)}</a></div><div class="q">${s.correo ? esc(s.correo) + ' · ' : ''}${esc(s.entrega || s.tema || '')}</div>
       ${s.adjunto ? `<button class="btn" style="min-height:36px;margin-top:6px" data-cert="${esc(s.adjunto)}">Ver certificado</button>` : ''}</div>
       <div class="acc"><span class="note">${esc(fechaHora(s.creado))}</span><select data-id="${esc(s.id)}" aria-label="Estado">${Object.entries(ESTADOS).map(([k, t]) => `<option value="${k}"${k === s.estado ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
@@ -130,7 +132,7 @@
     const a = porNombre(s.asignatura), r = rutaDe(s);
     if (a) document.documentElement.style.setProperty('--c', a.color);
     const etiqueta = s.tipo === 'tutoria' ? 'Inquietud o pregunta' : s.tipo === 'atrasada' ? 'Motivo del atraso' : 'Lo que pasó';
-    const datos = [['Tipo', TIPOS[s.tipo] || s.tipo], ['Estado', ESTADOS[s.estado] || s.estado], ['Recibida', fechaHora(s.creado)], ['Estudiante', s.nombre], ['Correo', s.correo || '—'],
+    const datos = [['Comprobante', comp(s) || '—'], ['Tipo', TIPOS[s.tipo] || s.tipo], ['Estado', ESTADOS[s.estado] || s.estado], ['Recibida', fechaHora(s.creado)], ['Estudiante', s.nombre], ['Correo', s.correo || '—'],
       ['Asignatura', s.asignatura], ['Ruta', r ? `Ruta ${r.n}: ${r.titulo}` + (s.ruta ? '' : ' (por fecha)') : '—'], ['Unidad', r ? r.unidad : '—'],
       [s.tipo === 'tutoria' ? 'Tema' : 'Entrega', s.entrega || s.tema || '—'], [etiqueta, s.mensaje || '—'], ['Certificado', s.adjunto ? (s.adjunto === 'ejemplo' ? 'Adjunto (ejemplo, sin archivo)' : 'Adjunto') : s.tipo === 'atrasada' ? 'No adjuntó' : 'No aplica']];
     if (s.atendido) datos.push(['Atendida', fechaHora(s.atendido)]);
@@ -273,8 +275,8 @@
     }
   }
   function descarga(blob, nombre) { const u = URL.createObjectURL(blob), l = document.createElement('a'); l.href = u; l.download = nombre; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
-  const COLS = ['Fecha', 'Asignatura', 'Ruta', 'Unidad', 'Tipo', 'Entrega o tema', 'Estudiante', 'Correo', 'Estado', 'Motivo o mensaje', 'Certificado'];
-  const fila = s => { const r = rutaDe(s); return [fechaHora(s.creado), s.asignatura, s.ruta ? 'Ruta ' + s.ruta : (r ? 'Ruta ' + r.n + ' (por fecha)' : ''), r ? r.unidad : '', TIPOS[s.tipo] || s.tipo, s.entrega || s.tema || '', s.nombre, s.correo || '', ESTADOS[s.estado] || s.estado, s.mensaje || '', s.adjunto ? 'Sí' : '']; };
+  const COLS = ['Comprobante', 'Fecha', 'Asignatura', 'Ruta', 'Unidad', 'Tipo', 'Entrega o tema', 'Estudiante', 'Correo', 'Estado', 'Motivo o mensaje', 'Certificado'];
+  const fila = s => { const r = rutaDe(s); return [comp(s), fechaHora(s.creado), s.asignatura, s.ruta ? 'Ruta ' + s.ruta : (r ? 'Ruta ' + r.n + ' (por fecha)' : ''), r ? r.unidad : '', TIPOS[s.tipo] || s.tipo, s.entrega || s.tema || '', s.nombre, s.correo || '', ESTADOS[s.estado] || s.estado, s.mensaje || '', s.adjunto ? 'Sí' : '']; };
   function bajarExcel() {
     const { v, titulo } = datosReporte();
     const resumen = Object.keys(TIPOS).map(t => [TIPOS[t], ...Object.keys(ESTADOS).map(e => v.filter(s => s.tipo === t && s.estado === e).length), v.filter(s => s.tipo === t).length]);
@@ -282,7 +284,7 @@
     const sub = titulo.replace(/^Solicitudes · /, '') + ' · ' + v.length + ' solicitudes · generado el ' + largo(HOY) + (S.modo === 'ejemplo' ? ' · EJEMPLO: datos inventados' : S.modo === 'prueba' ? ' · PRUEBA' : '');
     return excel({ nombre: 'Reporte ' + titulo + ' ' + HOY, titulo: 'Reporte de solicitudes', subtitulo: sub, hojas: [
       { nombre: 'Resumen', columnas: ['Tipo', ...Object.values(ESTADOS), 'Total'], filas: resumen, anchos: [22, 12, 14, 12, 12, 10], totalUltima: true },
-      { nombre: 'Detalle', columnas: COLS, filas: v.map(fila), anchos: [16, 18, 18, 28, 16, 36, 26, 28, 12, 50, 11] }] });
+      { nombre: 'Detalle', columnas: COLS, filas: v.map(fila), anchos: [14, 16, 18, 18, 28, 16, 36, 26, 28, 12, 50, 11] }] });
   }
 
   window.RD = { esc, largo, cap, HOY, porId, porNombre, rutaDe, TIPOS, ESTADOS, toast: t => toast(t), papel, tabla, excel, ejemplo, pinta: () => pinta() };

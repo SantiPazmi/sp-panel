@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Rutas · Docente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="marca" href="#/">Rutas <span class="tag">DOCENTE</span></a>
+  <nav aria-label="Principal">
+    <a href="#/" data-v="ini">Asignaturas</a>
+    <a href="#/sol" data-v="sol">Solicitudes <span id="totnuevas"></span></a>
+    <a href="#/eval" data-v="eval">Evaluación</a>
+    <a href="#/est" data-v="est">Estadísticas</a>
+    <a href="#/reporte" data-v="rep">Reporte</a>
+  </nav>
+</div></header>
+<main class="wrap vista" id="vista"><p class="note">Cargando…</p></main>
+<footer class="no-print"><div class="wrap"><p class="note">Uso interno del docente: esta app no se enlaza desde las apps de estudiantes. Mg. Santiago Pazmiño · Carrera de Diseño Gráfico, Facultad de Arquitectura y Urbanismo, Universidad UTE.</p></div></footer>
+<script>/* almacen-respaldo: si el navegador no deja usar localStorage, se guarda solo mientras la página está abierta */
+try { localStorage.setItem("rd-t", "1"); localStorage.removeItem("rd-t"); } catch (e) { const m = {}; Object.defineProperty(window, "localStorage", { value: { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; } } }); }</script>
+<script src="config.js"></script>
+<script src="datos/asignaturas.js"></script>
+<script src="datos/guias-imagen.js"></script>
+<script src="datos/guias-animacion.js"></script>
+<script src="datos/guias-direccion.js"></script>
+<script src="datos/rubricas.js"></script>
+<script src="datos/membrete.js"></script>
+<script src="solicitudes.js"></script>
+<script src="evaluacion.js"></script>
+<script src="estadisticas.js"></script>
+<script src="app.js"></script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');</script>
+</body>
+</html>

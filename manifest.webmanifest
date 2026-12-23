@@ -1,6 +1,6 @@
 {
- "name": "Rutas · Docente",
- "short_name": "Rutas Docente",
+ "name": "Rutas de diseño",
+ "short_name": "Rutas de diseño",
  "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",
@@ -8,8 +8,21 @@
  "theme_color": "#0b0b0b",
  "lang": "es",
  "icons": [
-  {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
-  {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
-  {"src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-512-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
  ]
 }
